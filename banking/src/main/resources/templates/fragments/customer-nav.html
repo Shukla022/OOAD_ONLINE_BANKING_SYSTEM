@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="customer-topbar" th:fragment="topbar">
+    <div class="customer-topbar-inner">
+        <a class="customer-brand" th:href="@{/customer/dashboard}">SecureBank</a>
+        <nav class="customer-nav" aria-label="Customer navigation">
+            <a class="customer-nav-link" th:classappend="${activeNav == 'dashboard'} ? 'customer-nav-active'" th:href="@{/customer/dashboard}">Dashboard</a>
+            <a class="customer-nav-link" th:classappend="${activeNav == 'transfer'} ? 'customer-nav-active'" th:href="@{/customer/transfer}">Transfer</a>
+            <a class="customer-nav-link" th:classappend="${activeNav == 'history'} ? 'customer-nav-active'" th:href="@{/customer/history}">History</a>
+            <a class="customer-nav-link" th:classappend="${activeNav == 'loan'} ? 'customer-nav-active'" th:href="@{/customer/loan}">Ask loan</a>
+            <form class="customer-logout-form" th:action="@{/auth/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="customer-btn-logout">Logout</button>
+            </form>
+        </nav>
+    </div>
+</header>
+</body>
+</html>

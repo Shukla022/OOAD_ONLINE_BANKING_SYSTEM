@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dashboard – SecureBank</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body class="customer-portal-body">
+
+<header th:replace="~{fragments/customer-nav :: topbar}"></header>
+
+<main class="customer-main">
+    <div class="portal-page-header">
+        <h1 class="portal-title">Welcome, <span th:text="${customer.name}">Customer</span></h1>
+        <p class="portal-subtitle">Manage your accounts, transfers, and loan requests in one place.</p>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="portal-stats-grid">
+        <div class="portal-stat-card">
+            <span class="portal-stat-label">Total balance</span>
+            <span class="portal-stat-value" th:if="${#lists.isEmpty(accounts)}">$0.00</span>
+            <span class="portal-stat-value" th:unless="${#lists.isEmpty(accounts)}"
+                  th:text="'$' + ${#aggregates.sum(accounts.![balance])}">$0.00</span>
+        </div>
+        <div class="portal-stat-card">
+            <span class="portal-stat-label">Active accounts</span>
+            <span class="portal-stat-value" th:text="${#lists.size(accounts)}">0</span>
+        </div>
+    </div>
+
+    <section class="portal-card card">
+        <div class="card-header">
+            <span>Your accounts</span>
+        </div>
+        <div class="card-body">
+            <div class="table-wrap" th:if="${not #lists.isEmpty(accounts)}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Account number</th>
+                        <th>Type</th>
+                        <th>Balance</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td><span class="portal-mono" th:text="${account.accountNumber}">ACCT</span></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${account.accountType.name() == 'SAVINGS'} ? 'badge-placed' : 'badge-confirmed'"
+                                  th:text="${account.accountType}">SAVINGS</span>
+                        </td>
+                        <td class="portal-strong" th:text="'$' + ${account.balance}">$0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="portal-muted" th:if="${#lists.isEmpty(accounts)}">You have no accounts yet. Open one below.</p>
+        </div>
+    </section>
+
+    <section class="portal-card card">
+        <div class="card-header">
+            <span>Open new account</span>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/customer/account/create}" method="post" class="portal-form-row">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="form-group" style="flex:1; min-width:200px;">
+                    <label class="form-label">Account type</label>
+                    <select name="accountType" class="form-control" required>
+                        <option value="SAVINGS">Savings</option>
+                        <option value="CURRENT">Current</option>
+                        <option value="FIXED_DEPOSIT">Fixed Deposit</option>
+                        <option value="RECURRING_DEPOSIT">Recurring Deposit</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-end;">Open account</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="portal-card card">
+        <div class="card-header">
+            <span>Pattern demo</span>
+        </div>
+        <div class="card-body">
+            <p class="portal-muted">
+                <strong>Factory:</strong> Account creation uses `AccountFactory` to build account objects by type.
+            </p>
+            <p class="portal-muted">
+                <strong>Open/Closed Principle:</strong> new account types can be added with minimal changes to controller flow.
+            </p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

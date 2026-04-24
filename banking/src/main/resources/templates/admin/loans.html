@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Loan approvals – Banking System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body class="admin-body">
+
+<header class="admin-topbar">
+    <div class="admin-topbar-inner">
+        <a class="admin-brand" th:href="@{/admin/dashboard}">SecureBank <span class="admin-badge">Admin</span></a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a class="admin-nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+            <a class="admin-nav-link" th:href="@{/admin/users}">Manage users</a>
+            <a class="admin-nav-link active" th:href="@{/admin/loans}">Loan approvals</a>
+            <form class="admin-logout-form" th:action="@{/auth/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="admin-btn-logout">Logout</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="admin-main">
+    <div class="admin-page-header admin-page-header-row">
+        <div>
+            <h1 class="admin-title">Loan approvals</h1>
+            <p class="admin-subtitle">Pending customer requests. Approving credits the requested amount to the selected account.</p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/admin/dashboard}">← Dashboard</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <section class="admin-card admin-card-table" th:if="${not #lists.isEmpty(pendingLoans)}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Term</th>
+                    <th>Purpose</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${pendingLoans}">
+                    <td th:text="${loan.requestedAt != null ? #temporals.format(loan.requestedAt, 'dd-MMM-yyyy HH:mm') : '-'}">—</td>
+                    <td>
+                        <span class="portal-strong" th:text="${loan.customer.name}">Name</span><br/>
+                        <span class="portal-muted" th:text="${loan.customer.email}">email</span>
+                    </td>
+                    <td><span class="portal-mono" th:text="${loan.account.accountNumber}">ACCT</span></td>
+                    <td class="portal-strong" th:text="'$' + ${loan.amount}">$0</td>
+                    <td th:text="${loan.durationMonths} + ' mo'">12 mo</td>
+                    <td class="portal-purpose" th:text="${loan.purpose}">—</td>
+                    <td>
+                        <div class="admin-action-row">
+                            <form th:action="@{/admin/loans/{id}/approve(id=${loan.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form th:action="@{/admin/loans/{id}/reject(id=${loan.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-card" th:if="${#lists.isEmpty(pendingLoans)}">
+        <p class="admin-empty-hint" style="padding:1.5rem;">No pending loan requests.</p>
+    </section>
+
+    <section class="admin-card">
+        <h2 class="admin-card-title">Pattern demo</h2>
+        <p class="admin-card-text">
+            <strong>Builder:</strong> approval-related credit entries are created through `TransactionBuilder` inside transaction service flow.
+        </p>
+        <p class="admin-card-text">
+            <strong>Factory + OCP link:</strong> approved amounts are credited to accounts created through `AccountFactory`, where new account types can be extended safely.
+        </p>
+    </section>
+</main>
+</body>
+</html>
